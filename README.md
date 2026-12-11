@@ -11,7 +11,7 @@ The PrestaShop module of [Perysee](https://perysee.com), privacy-friendly web an
 
 ## Installation
 
-1. Upload the zip in Modules > Module Manager, then Configure.
+1. Download `perysee.zip` from the [latest release](https://github.com/Perysee/prestashop/releases/latest), upload it in Modules > Module Manager, then Configure.
 2. The address of Perysee and the site identifier (the `data-site` value of the snippet).
 3. Save, then **Check the connection**. The tracker is added once Perysee has answered; the settings of the site
    are read again once a day, when the back office is opened.
@@ -31,6 +31,10 @@ configuration warns when the currency of the shop differs from the one of the si
 
 Employees signed in to the back office cannot be recognised on the pages of the shop (the back office cookie is
 limited to its folder): exclude their addresses instead.
+
+## Release
+
+Push a tag `vX.Y.Z` matching `$this->version` in `perysee.php`: the release workflow builds `perysee.zip` (`bin/package.sh`) and publishes it with its SHA-256.
 
 ## Development
 
