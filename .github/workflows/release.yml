@@ -1,0 +1,39 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes the installable module: perysee.zip (a perysee/ folder without the development files)
+# and its SHA-256, on a GitHub release. The tag must match the version declared in perysee.php.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: The tag matches the module version
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "The tag must look like v1.2.3."; exit 1; }
+          declared=$(grep -oE "\\\$this->version = '[^']+'" perysee.php | grep -oE "'[^']+'" | tr -d "'")
+          test "$declared" = "${TAG#v}" || { echo "Tag says ${TAG#v} but perysee.php says $declared."; exit 1; }
+      - name: Package the module
+        run: |
+          bash bin/package.sh
+          unzip -l perysee.zip | grep -q ' perysee/perysee.php'
+          sha256sum perysee.zip > SHA256SUMS
+      - name: Publish the release
+        run: |
+          gh release create "$TAG" --title "Perysee for PrestaShop ${TAG#v}" --verify-tag \
+            --notes "Install perysee.zip from Modules > Module Manager > Upload a module (PrestaShop 8 or 9). Check it against SHA256SUMS." \
+            perysee.zip SHA256SUMS
