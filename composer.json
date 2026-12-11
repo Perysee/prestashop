@@ -1,0 +1,22 @@
+{
+    "name": "perysee/prestashop",
+    "description": "Perysee for PrestaShop 8 and 9",
+    "type": "prestashop-module",
+    "license": "AFL-3.0",
+    "require": {
+        "php": ">=7.2.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^8.5"
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "platform": {
+            "php": "7.2.5"
+        },
+        "prepend-autoloader": false,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,48 @@
+# Two test shops with this module, on local ports only (no public address):
+#   PrestaShop 8 (Classic theme) on http://localhost:8082, PrestaShop 9 (Hummingbird theme) on http://localhost:8083.
+#   ADMIN_PASSWORD=… podman compose up -d        (or docker compose; the back office is /admin-dev)
+#   podman exec perysee-ps_ps8_1 php bin/console prestashop:module install perysee
+name: perysee-ps
+x-shop: &shop
+  depends_on: [db]
+  environment: &env
+    DB_SERVER: db
+    DB_USER: root
+    DB_PASSWD: prestashop
+    PS_INSTALL_AUTO: "1"
+    PS_FOLDER_ADMIN: admin-dev
+    PS_FOLDER_INSTALL: install-dev
+    PS_COUNTRY: FR
+    PS_LANGUAGE: en
+    ADMIN_MAIL: admin@example.com
+    ADMIN_PASSWD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+services:
+  db:
+    image: docker.io/library/mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: prestashop
+    volumes:
+      - db:/var/lib/mysql
+      - ./bin/bench-databases.sql:/docker-entrypoint-initdb.d/databases.sql:ro,z
+  ps8:
+    <<: *shop
+    image: docker.io/prestashop/prestashop:8.2-apache
+    ports: ["127.0.0.1:8082:80"]
+    environment:
+      <<: *env
+      DB_NAME: ps8
+      PS_DOMAIN: localhost:8082
+    volumes:
+      - ./:/var/www/html/modules/perysee:ro,z
+  ps9:
+    <<: *shop
+    image: docker.io/prestashop/prestashop:9.0-apache
+    ports: ["127.0.0.1:8083:80"]
+    environment:
+      <<: *env
+      DB_NAME: ps9
+      PS_DOMAIN: localhost:8083
+    volumes:
+      - ./:/var/www/html/modules/perysee:ro,z
+volumes:
+  db:
